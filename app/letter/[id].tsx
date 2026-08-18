@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { supabase } from '../../src/lib/supabase';
 import { useAuth } from '../../src/lib/auth';
 import { colors, fonts, spacing } from '../../src/theme';
+import { DamagedLetter, DamageMask } from '../../src/components/DamagedLetter';
 
 type LetterView = {
   id: string;
@@ -16,7 +17,12 @@ type LetterView = {
   est_hours: number | null;
   sender: { display_name: string; handle: string } | null;
   recipient: { display_name: string; handle: string } | null;
-  letter_outcomes: { outcome: string; damage: string | null; deliver_at: string } | null;
+  letter_outcomes: {
+    outcome: string;
+    damage: string | null;
+    damage_mask: DamageMask;
+    deliver_at: string;
+  } | null;
 };
 type Tracking = { id: string; event_code: string; description: string; occurs_at: string };
 
@@ -43,7 +49,7 @@ export default function LetterScreen() {
       supabase
         .from('letters')
         .select(
-          'id, sender_id, recipient_id, body, service_tier, posted_at, status, est_hours, sender:profiles!letters_sender_id_fkey(display_name, handle), recipient:profiles!letters_recipient_id_fkey(display_name, handle), letter_outcomes(outcome, damage, deliver_at)',
+          'id, sender_id, recipient_id, body, service_tier, posted_at, status, est_hours, sender:profiles!letters_sender_id_fkey(display_name, handle), recipient:profiles!letters_recipient_id_fkey(display_name, handle), letter_outcomes(outcome, damage, damage_mask, deliver_at)',
         )
         .eq('id', id)
         .maybeSingle(),
@@ -75,6 +81,10 @@ export default function LetterScreen() {
     ? (letter.letter_outcomes as any)[0] ?? null
     : letter.letter_outcomes;
   const damage = outcome?.damage as string | null;
+  const mask: DamageMask =
+    outcome?.damage_mask && damage
+      ? { type: (outcome.damage_mask.type ?? damage) as any, seed: Number(outcome.damage_mask.seed) || 1 }
+      : null;
   const inTransit = letter.status === 'in_transit';
 
   return (
@@ -110,14 +120,21 @@ export default function LetterScreen() {
         </View>
       )}
 
-      <View style={styles.paper}>
-        <Text style={styles.dateline}>
-          {new Date(letter.posted_at).toLocaleDateString('en-AU', {
-            day: 'numeric', month: 'long', year: 'numeric',
-          })}
+      {/* §5.6.1 — the sender's copy is never destroyed. Damage only ever
+          renders on the copy that arrived, i.e. the recipient's view. */}
+      <DamagedLetter
+        body={letter.body}
+        mask={iAmSender ? null : (mask as DamageMask)}
+        dateline={new Date(letter.posted_at).toLocaleDateString('en-AU', {
+          day: 'numeric', month: 'long', year: 'numeric',
+        })}
+      />
+
+      {iAmSender && damage && (
+        <Text style={styles.senderCopyNote}>
+          Your copy, intact. The one that arrived did not fare as well.
         </Text>
-        <Text style={styles.body}>{letter.body}</Text>
-      </View>
+      )}
 
       {tracking.length > 0 && (
         <View style={styles.trackingBox}>
@@ -160,16 +177,10 @@ const styles = StyleSheet.create({
   lostText: { fontFamily: fonts.typewriter, fontSize: 12, color: colors.inkFaded, lineHeight: 18 },
   damageBox: { borderColor: colors.postalRed, backgroundColor: '#F7E5E2' },
   damageText: { fontFamily: fonts.chrome, fontSize: 12, color: colors.postalRed, lineHeight: 18 },
-  paper: {
-    backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line,
-    padding: spacing(3), marginBottom: spacing(2),
-    shadowColor: colors.ink, shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 3 },
+  senderCopyNote: {
+    fontFamily: fonts.chrome, fontSize: 11, color: colors.muted,
+    fontStyle: 'italic', marginTop: -spacing(1), marginBottom: spacing(2),
   },
-  dateline: {
-    fontFamily: fonts.typewriter, color: colors.inkFaded, fontSize: 13,
-    textAlign: 'right', marginBottom: spacing(2),
-  },
-  body: { fontFamily: fonts.typewriter, fontSize: 16, lineHeight: 26, color: colors.ink },
   trackingBox: {
     backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line,
     borderRadius: 3, padding: spacing(2),
