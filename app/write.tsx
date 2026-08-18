@@ -5,14 +5,15 @@ import { supabase } from '../src/lib/supabase';
 import { useAuth } from '../src/lib/auth';
 import { PostalButton, ErrorNote } from '../src/ui';
 import { colors, fonts, spacing } from '../src/theme';
+import { Globe } from '../src/components/globe/Globe';
 
 type Correspondent = { id: string; handle: string; display_name: string };
 type Tier = 'regular' | 'priority' | 'express' | 'registered';
 type Estimate = {
   distance_km: number;
   estimated_hours: number;
-  origin: { label: string };
-  destination: { label: string };
+  origin: { label: string; lat: number; lng: number };
+  destination: { label: string; lat: number; lng: number };
 } | null;
 
 const TIERS: { key: Tier; name: string; cost: number; blurb: string }[] = [
@@ -135,6 +136,15 @@ export default function Write() {
             : 'calculating route…'}
         </Text>
       </View>
+
+      {estimate && (
+        <Globe
+          from={{ lat: Number(estimate.origin.lat), lng: Number(estimate.origin.lng), label: estimate.origin.label }}
+          to={{ lat: Number(estimate.destination.lat), lng: Number(estimate.destination.lng), label: estimate.destination.label }}
+          style={tier}
+          height={240}
+        />
+      )}
 
       <View style={styles.paper}>
         <Text style={styles.dateline}>
