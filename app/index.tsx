@@ -63,6 +63,19 @@ export default function Mailbox() {
         </View>
       </View>
 
+      <View style={styles.navRow}>
+        <Link href="/contacts" asChild>
+          <Pressable style={styles.navBtn}>
+            <Text style={styles.navText}>CORRESPONDENTS</Text>
+          </Pressable>
+        </Link>
+        <Link href="/set-location" asChild>
+          <Pressable style={styles.navBtn}>
+            <Text style={styles.navText}>MY ADDRESS</Text>
+          </Pressable>
+        </Link>
+      </View>
+
       <Link href="/write" asChild>
         <Pressable style={styles.cta}>
           <Text style={styles.ctaText}>WRITE A LETTER</Text>
@@ -135,9 +148,30 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 20,
   },
+  navRow: {
+    flexDirection: 'row',
+    gap: spacing(1.5),
+    marginTop: 'auto',
+    marginHorizontal: spacing(3),
+  },
+  navBtn: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: colors.postalBlue,
+    paddingVertical: spacing(1.5),
+    alignItems: 'center',
+    borderRadius: 3,
+  },
+  navText: {
+    fontFamily: fonts.chrome,
+    color: colors.postalBlue,
+    fontSize: 11,
+    letterSpacing: 2,
+    fontWeight: '700',
+  },
   cta: {
     margin: spacing(3),
-    marginTop: 'auto',
+    marginTop: spacing(1.5),
     backgroundColor: colors.postalRed,
     paddingVertical: spacing(2),
     alignItems: 'center',

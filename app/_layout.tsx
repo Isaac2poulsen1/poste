@@ -21,6 +21,8 @@ export default function RootLayout() {
         <Stack.Screen name="sign-up" options={{ headerShown: false }} />
         <Stack.Screen name="create-profile" options={{ title: 'NEW BOX HOLDER' }} />
         <Stack.Screen name="write" options={{ title: 'WRITE A LETTER' }} />
+        <Stack.Screen name="contacts" options={{ title: 'CORRESPONDENTS' }} />
+        <Stack.Screen name="set-location" options={{ title: 'CHANGE OF ADDRESS' }} />
       </Stack>
     </AuthProvider>
   );
