@@ -1,0 +1,16 @@
+# Netlify deploy config for Poste's web build.
+# Netlify reads this from the repo root - no dashboard configuration needed.
+
+[build]
+  command = "npx expo export --platform web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Expo Router is a single-page app: every route must fall through to
+# index.html or deep links (e.g. /letter/abc123) 404 on refresh.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
